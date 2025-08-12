@@ -1,0 +1,59 @@
+package com.prudhvi.daily.habitTracker.controller;
+
+import com.prudhvi.daily.habitTracker.dto.HabitWithLogDTO;
+import com.prudhvi.daily.habitTracker.models.UserHabitLog;
+import com.prudhvi.daily.habitTracker.service.AuthService;
+import com.prudhvi.daily.habitTracker.service.HabitService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/habits")
+public class HabitController {
+
+    @Autowired
+    private HabitService habitService;
+    
+    @Autowired
+    private AuthService authService;
+
+    @GetMapping("/date/{date}")
+    public List<HabitWithLogDTO> getHabitsForDate(@PathVariable String date) {
+        Long userId = authService.getCurrentUserId();
+        LocalDate localDate = LocalDate.parse(date);
+        return habitService.getHabitsForDate(userId, localDate);
+    }
+
+    @GetMapping("/today")
+    public List<HabitWithLogDTO> getTodayHabits() {
+        Long userId = authService.getCurrentUserId();
+        return habitService.getTodayHabits(userId);
+    }
+
+    @PostMapping("/add")
+    public UserHabitLog addHabit(@RequestParam String habitName, @RequestParam String date) {
+        Long userId = authService.getCurrentUserId();
+        LocalDate localDate = LocalDate.parse(date);
+        return habitService.addCustomHabit(userId, habitName, localDate);
+    }
+
+    @PutMapping("/{logId}/cycle")
+    public UserHabitLog cycleHabitStatus(@PathVariable Long logId) {
+        return habitService.cycleHabitStatus(logId);
+    }
+
+    @PutMapping("/{logId}/notes")
+    public UserHabitLog updateNotes(@PathVariable Long logId, @RequestParam String notes) {
+        return habitService.updateNotes(logId, notes);
+    }
+    
+    @DeleteMapping("/{logId}")
+    public void removeHabit(@PathVariable Long logId) {
+        habitService.removeHabit(logId);
+    }
+}
