@@ -1,5 +1,7 @@
 package com.prudhvi.daily.habitTracker.service;
 
+
+
 import com.prudhvi.daily.habitTracker.dto.HabitWithLogDTO;
 import com.prudhvi.daily.habitTracker.models.Habit;
 import com.prudhvi.daily.habitTracker.models.UserHabitLog;
@@ -11,6 +13,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 
 @Service
@@ -58,12 +61,22 @@ public class HabitService {
 
     /*
     * Method to fetch Habits for a specific date and for a user
-    * if habits are not found, Habits will be created based on previous habits*/
+    * if habits are not found, Habits will be created based on previous habits
+    * For new users with no previous data, returns empty list*/
     public List<HabitWithLogDTO> getHabitsForDate(Long userId, LocalDate date) {
         List<UserHabitLog> habitLogs = userHabitLogRepository.findByUserIdAndLogDate(userId, date);
         
-        // If no habits exist for this date, create them from user's existing habits
+        // If no habits exist for this date
         if (habitLogs.isEmpty()) {
+            // Check if user has any previous habit data
+            List<UserHabitLog> userPreviousLogs = userHabitLogRepository.findByUserId(userId);
+            
+            // If new user with no previous data, return empty list
+            if (userPreviousLogs.isEmpty()) {
+                return List.of();
+            }
+            
+            // Otherwise create habits from previous data
             createHabitsForNewDate(userId, date);
             habitLogs = userHabitLogRepository.findByUserIdAndLogDate(userId, date);
         }
@@ -104,7 +117,8 @@ public class HabitService {
     }
 
     public UserHabitLog cycleHabitStatus(Long logId) {
-        UserHabitLog log = userHabitLogRepository.findById(logId).orElseThrow();
+        UserHabitLog log = userHabitLogRepository.findById(logId)
+                .orElseThrow(() -> new NoSuchElementException("Habit not found with ID: " + logId));
         if (log.getCompleted() == null) {
             log.setCompleted(true);
         } else if (log.getCompleted()) {
@@ -116,7 +130,9 @@ public class HabitService {
     }
 
     public UserHabitLog updateNotes(Long logId, String notes) {
-        UserHabitLog log = userHabitLogRepository.findById(logId).orElseThrow();
+        UserHabitLog log = userHabitLogRepository.findById(logId)
+                .orElseThrow(() -> new NoSuchElementException("Habit not found with ID: " + logId));
+
         log.setNotes(notes);
         return userHabitLogRepository.save(log);
     }
@@ -140,6 +156,9 @@ public class HabitService {
     }
     
     public void removeHabit(Long logId) {
+        if (!userHabitLogRepository.existsById(logId)) {
+            throw new NoSuchElementException("Habit not found with ID: " + logId);
+        }
         userHabitLogRepository.deleteById(logId);
     }
 }

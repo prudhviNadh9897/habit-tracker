@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Habit Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            min-height: 100vh;
+        }
+        .container {
+            display: flex;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            gap: 20px;
+        }
+        .main-content {
+            flex: 1;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .profile-sidebar {
+            width: 300px;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .habit {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: linear-gradient(135deg, #81ecec 0%, #74b9ff 100%);
+            border-radius: 12px;
+            color: black;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+
+        .habit-serial { width: 30px; font-weight: bold; font-size: 18px; }
+        .habit-content { flex: 1; margin: 0 15px; font-weight: 500; }
+        .habit-notes {
+            width: 200px;
+            padding: 8px;
+            margin: 0 10px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        .habit-notes::placeholder { color: rgba(255,255,255,0.7); }
+        .habit-status {
+            width: 35px;
+            height: 35px;
+            border: 3px solid rgba(255,255,255,0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            background: rgba(255,255,255,0.2);
+        }
+        .status-completed { background: #00b894; border-color: #00b894; }
+        .status-failed { background: #e17055; border-color: #e17055; }
+        .remove-btn {
+            width: 30px;
+            height: 30px;
+            background: rgba(225,112,85,0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 16px;
+        }
+        .add-form {
+            margin: 20px 0;
+            padding: 25px;
+            background: linear-gradient(135deg, #ddd6fe 0%, #c7d2fe 100%);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .date-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .date-nav button {
+            padding: 12px 20px;
+            margin: 0 15px;
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .date-nav h2 {
+            margin: 0 20px;
+            color: #2d3436;
+            font-size: 24px;
+            min-width: 300px;
+            text-align: center;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-weight: 500;
+        }
+        input {
+            padding: 10px;
+            margin: 5px;
+            width: 250px;
+            border: 2px solid #74b9ff;
+            border-radius: 8px;
+        }
+        h1 {
+            color: #2d3436;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+        .profile-header { text-align: center; margin-bottom: 20px; }
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            font-weight: bold;
+            margin: 0 auto 15px;
+        }
+        .profile-info {
+            background: #f1f2f6;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #ddd6fe 0%, #c7d2fe 100%);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2d3436;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #636e72;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="main-content">
+        <h1>Your Daily Habits</h1>
+
+        <div class="date-nav">
+            <button onclick="changeDate(-1)">← Previous</button>
+            <h2 id="current-date"></h2>
+            <button onclick="changeDate(1)">Next →</button>
+        </div>
+
+        <div class="add-form">
+            <h3>Add New Habit</h3>
+            <label for="habitName"></label><input type="text" id="habitName" placeholder="Enter habit description" required>
+            <button onclick="addHabit()">Add Habit</button>
+        </div>
+
+        <div id="habits-list">
+            <!-- Habits will be loaded here -->
+        </div>
+    </div>
+
+    <div class="profile-sidebar">
+        <div class="profile-header">
+            <div class="profile-avatar" id="avatar">DU</div>
+            <h3 id="userName">Demo User</h3>
+            <p id="userEmail">demo@user.com</p>
+        </div>
+
+        <div class="profile-info">
+            <strong>Account Info</strong>
+            <p>Member since: Today</p>
+            <p>Login method: Demo</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalHabits">0</div>
+                <div class="stat-label">Total Habits</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completedToday">0</div>
+                <div class="stat-label">Completed Today</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="streak">0</div>
+                <div class="stat-label">Current Streak</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="successRate">0%</div>
+                <div class="stat-label">Success Rate</div>
+            </div>
+        </div>
+
+        <button onclick="logout()" style="width: 100%; margin-top: 20px; background: linear-gradient(135deg, #e17055 0%, #d63031 100%);">
+            Logout
+        </button>
+    </div>
+</div>
+
+<script>
+    let currentDate = new Date();
+
+    function loadHabits() {
+        const dateStr = currentDate.toISOString().split('T')[0];
+        fetch(`/api/habits/date/${dateStr}`)
+            .then(response => response.json())
+            .then(habits => {
+                const list = document.getElementById('habits-list');
+                
+                if (habits.length === 0) {
+                    list.innerHTML = `
+                        <div style="text-align: center; padding: 40px; color: #636e72; font-size: 18px;">
+                            <div style="font-size: 48px; margin-bottom: 20px;">📝</div>
+                            <h3>No data available</h3>
+                            <p>Start by adding your first habit above!</p>
+                        </div>
+                    `;
+                } else {
+                    list.innerHTML = habits.map((habit, index) => `
+                        <div class="habit">
+                            <div class="habit-serial">${index + 1}.</div>
+                            <div class="habit-content">
+                                <strong>${habit.habitName}</strong>
+                            </div>
+                            <input type="text" class="habit-notes" placeholder="Add notes..."
+                                   value="${habit.notes || ''}"
+                                   onblur="updateNotes(${habit.logId}, this.value)">
+                            <div class="habit-status ${habit.completed === true ? 'status-completed' : habit.completed === false ? 'status-failed' : ''}"
+                                 onclick="cycleHabitStatus(${habit.logId})">
+                                ${habit.completed === true ? '✓' : habit.completed === false ? '✗' : '?'}
+                            </div>
+                            <button class="remove-btn" onclick="removeHabit(${habit.logId})" title="Remove habit">-</button>
+                        </div>
+                    `).join('');
+                }
+
+                updateStats(habits);
+            });
+    }
+
+    function updateStats(habits) {
+        document.getElementById('totalHabits').textContent = habits.length;
+        const completed = habits.filter(h => h.completed === true).length;
+        document.getElementById('completedToday').textContent = completed;
+        const rate = habits.length > 0 ? Math.round((completed / habits.length) * 100) : 0;
+        document.getElementById('successRate').textContent = rate + '%';
+    }
+
+    function addHabit() {
+        const name = document.getElementById('habitName').value;
+
+        if (!name) return;
+
+        const formData = new FormData();
+        formData.append('habitName', name);
+        formData.append('date', currentDate.toISOString().split('T')[0]);
+
+        fetch('/api/habits/add', {
+            method: 'POST',
+            body: formData
+        }).then(() => {
+            document.getElementById('habitName').value = '';
+            loadHabits();
+        });
+    }
+
+    function cycleHabitStatus(habitId) {
+        fetch(`/api/habits/${habitId}/cycle`, { method: 'PUT' })
+            .then(() => loadHabits());
+    }
+
+    function updateNotes(habitId, notes) {
+        const formData = new FormData();
+        formData.append('notes', notes);
+        fetch(`/api/habits/${habitId}/notes`, {
+            method: 'PUT',
+            body: formData
+        });
+    }
+
+    function displayCurrentDate() {
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('current-date').textContent = currentDate.toLocaleDateString('en-US', options);
+    }
+
+    function changeDate(days) {
+        currentDate.setDate(currentDate.getDate() + days);
+        displayCurrentDate();
+        loadHabits();
+    }
+
+    function removeHabit(logId) {
+        if (confirm('Remove this habit?')) {
+            fetch(`/api/habits/${logId}`, { method: 'DELETE' })
+                .then(() => loadHabits());
+        }
+    }
+
+    function logout() {
+        window.location.href = '/';
+    }
+
+    displayCurrentDate();
+    loadHabits();
+</script>
+</body>
+</html>

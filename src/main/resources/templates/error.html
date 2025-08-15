@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+    <title>Error - Habit Tracker</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            margin-top: 100px;
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .error-container {
+            background: white;
+            color: #333;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 500px;
+            margin: 0 auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .error-btn {
+            padding: 10px 20px;
+            margin: 10px;
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+<div class="error-container">
+    <h1>Oops! Something went wrong</h1>
+    <p th:text="${error}">An error occurred</p>
+    <div>
+        <a href="/dashboard" class="error-btn">Back to Dashboard</a>
+        <a href="/" class="error-btn">Home</a>
+    </div>
+</div>
+</body>
+</html>

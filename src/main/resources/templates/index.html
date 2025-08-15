@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Daily Habit Tracker</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 100px; }
+        .login-btn { padding: 10px 20px; margin: 10px; background: #4285f4; color: white; text-decoration: none; border-radius: 5px; }
+        .facebook { background: #3b5998; }
+    </style>
+</head>
+<body>
+    <h1>Welcome to Daily Habit Tracker</h1>
+    <p>Track your daily habits and build a better you!</p>
+    
+    <div style="margin: 20px;">
+        <h3>Quick Demo Login</h3>
+        <form action="/email-login" method="post">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" placeholder="Your email" required style="padding: 8px; margin: 5px;">
+            <label>
+                <label for="name">Name:</label>
+            <input type="text" id="name" name="name" placeholder="Your name" required style="padding: 8px; margin: 5px;">
+            </label>
+            <button type="submit" class="login-btn">Demo Login</button>
+        </form>
+    </div>
+    
+    <div>
+        <a href="/oauth2/authorization/google" class="login-btn">Login with Google</a>
+        <a href="/oauth2/authorization/facebook" class="login-btn facebook">Login with Facebook</a>
+        <p><small>OAuth requires valid credentials setup</small></p>
+    </div>
+</body>
+</html>

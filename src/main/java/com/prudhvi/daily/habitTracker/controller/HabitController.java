@@ -1,6 +1,7 @@
 package com.prudhvi.daily.habitTracker.controller;
 
 import com.prudhvi.daily.habitTracker.dto.HabitWithLogDTO;
+import com.prudhvi.daily.habitTracker.models.User;
 import com.prudhvi.daily.habitTracker.models.UserHabitLog;
 import com.prudhvi.daily.habitTracker.service.AuthService;
 import com.prudhvi.daily.habitTracker.service.HabitService;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/habits")
@@ -56,4 +58,18 @@ public class HabitController {
     public void removeHabit(@PathVariable Long logId) {
         habitService.removeHabit(logId);
     }
+
+    @GetMapping("/user-info")
+    public Map<String, Object> getUserInfo() {
+        Long userId = authService.getCurrentUserId();
+        User user = authService.getCurrentUser();
+        return Map.of(
+                "userId", userId,
+                "email", user != null ? user.getUserEmail() : "unknown@user.com",
+                "name", user != null ? user.getUserName() : "Unknown User",
+                "provider", user != null ? user.getProvider() : "demo"
+        );
+    }
+
+
 }

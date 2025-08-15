@@ -12,12 +12,21 @@ import org.springframework.web.bind.annotation.RequestParam;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Collections;
 
+
+/*
+* Can be removed if email based login is not needed
+* just for development
+* */
 @Controller
 public class EmailAuthController {
 
     @Autowired
     private UserService userService;
 
+    /*
+    * This service will allow user to login with email for demo purpose
+    *
+    * */
     @PostMapping("/email-login")
     public String emailLogin(@RequestParam String email, @RequestParam String name, HttpServletRequest request) {
         User user = userService.createOrGetUser(email, name, "email");
