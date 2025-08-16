@@ -6,8 +6,6 @@ import com.prudhvi.daily.habitTracker.models.UserHabitLog;
 import com.prudhvi.daily.habitTracker.service.AuthService;
 import com.prudhvi.daily.habitTracker.service.HabitService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -39,9 +37,14 @@ public class HabitController {
 
     @PostMapping("/add")
     public UserHabitLog addHabit(@RequestParam String habitName, @RequestParam String date) {
+        // Input validation
+        if (habitName == null || habitName.trim().isEmpty() || habitName.length() > 100) {
+            throw new IllegalArgumentException("Habit name must be between 1-100 characters");
+        }
+        
         Long userId = authService.getCurrentUserId();
         LocalDate localDate = LocalDate.parse(date);
-        return habitService.addCustomHabit(userId, habitName, localDate);
+        return habitService.addCustomHabit(userId, habitName.trim(), localDate);
     }
 
     @PutMapping("/{logId}/cycle")
@@ -51,7 +54,12 @@ public class HabitController {
 
     @PutMapping("/{logId}/notes")
     public UserHabitLog updateNotes(@PathVariable Long logId, @RequestParam String notes) {
-        return habitService.updateNotes(logId, notes);
+        // Input validation for notes
+        if (notes != null && notes.length() > 500) {
+            throw new IllegalArgumentException("Notes must be less than 500 characters");
+        }
+        
+        return habitService.updateNotes(logId, notes != null ? notes.trim() : null);
     }
     
     @DeleteMapping("/{logId}")

@@ -29,7 +29,15 @@ public class EmailAuthController {
     * */
     @PostMapping("/email-login")
     public String emailLogin(@RequestParam String email, @RequestParam String name, HttpServletRequest request) {
-        User user = userService.createOrGetUser(email, name, "email");
+        // Input validation
+        if (email == null || email.trim().isEmpty() || !email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+            throw new IllegalArgumentException("Invalid email format");
+        }
+        if (name == null || name.trim().isEmpty() || name.length() > 50) {
+            throw new IllegalArgumentException("Name must be between 1-50 characters");
+        }
+        
+        User user = userService.createOrGetUser(email.trim(), name.trim(), "email");
         
         // Create authentication token with user as principal
         UsernamePasswordAuthenticationToken auth = 
